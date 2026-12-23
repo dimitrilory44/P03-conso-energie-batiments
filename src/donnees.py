@@ -1,11 +1,15 @@
 import pandas as pd
 import numpy as np
+import logging
+
+logger = logging.getLogger(__name__)
 
 from src.config import FICHIER_BRUT, COLONNES_ENERGIE
 
 def charger_batiments_conso():
     """Lit le CSV brut et renvoie les bâtiments non résidentiels nettoyés."""
     building_consumption = pd.read_csv(FICHIER_BRUT)
+    logger.info("Lignes : %d brutes → %d après nettoyage", len(building_consumption), len(nettoyer(building_consumption)))
     return nettoyer(building_consumption)
 
 def nettoyer(building_consumption):
@@ -51,5 +55,11 @@ def nettoyer(building_consumption):
     # → les trois énergies passent en valeurs manquantes
     a_corriger = building_consumption_tri["PropertyName"] == "IUC- Whole Foods Interbay"
     building_consumption_tri.loc[a_corriger, COLONNES_ENERGIE] = np.nan
+
+    # Correction 4 : noms de quartiers en majuscules, DELRIDGE NEIGHBORHOODS fusionné avec DELRIDGE
+    building_consumption_tri["Neighborhood"] = building_consumption_tri["Neighborhood"].str.upper()
+    building_consumption_tri["Neighborhood"] = building_consumption_tri["Neighborhood"].replace(
+        {"DELRIDGE NEIGHBORHOODS": "DELRIDGE"})
+    building_consumption_tri = building_consumption_tri.rename(columns={"Neighborhood": "quartier"})
 
     return building_consumption_tri
