@@ -1,0 +1,37 @@
+from sklearn.model_selection import cross_val_predict
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+import numpy as np
+
+def evaluer_sur_test(modele, X_test, y_test):
+    """Renvoie le R², la MAE et la RMSE du modèle entraîné, mesurés sur le jeu de test."""
+    pred_log = modele.predict(X_test)
+
+    pred_conso = 10 ** pred_log
+    vrai_conso = 10 ** y_test
+
+    return {
+        "R²": r2_score(y_test, pred_log),
+        "MAE": mean_absolute_error(vrai_conso, pred_conso),
+        "RMSE": np.sqrt(mean_squared_error(vrai_conso, pred_conso))
+    }
+
+def calculer_erreurs(modele, X, y):
+    """Renvoie le MAE, la RMSE et l'erreur médiane du modele."""
+    # Validation
+    pred_log = cross_val_predict(modele, X, y, cv=5)
+    pred_conso = 10 ** pred_log
+    vrai_conso = 10 ** y
+    ecarts = (vrai_conso - pred_conso).abs()
+
+    # Entraînement
+    modele.fit(X, y)
+    pred_log_train = modele.predict(X)
+    pred_conso_train = 10 ** pred_log_train
+
+    return {
+        "MAE": mean_absolute_error(vrai_conso, pred_conso),
+        "RMSE": np.sqrt(mean_squared_error(vrai_conso, pred_conso)),
+        "Erreur médiane": ecarts.median(),
+        "MAE entraînement": mean_absolute_error(vrai_conso, pred_conso_train),
+        "RMSE entraînement": np.sqrt(mean_squared_error(vrai_conso, pred_conso_train)),
+    }
