@@ -26,22 +26,34 @@ La ville de Seattle vise la neutralité carbone en 2050 et s'intéresse à la co
 - `notebooks/02_modelisation.ipynb` : features, préparation, puis modèles
 - `src/config.py` : chemins, liste des features et constantes
 - `src/donnees.py` : chargement et nettoyage des données
+- `src/evaluation.py` : evalution des modèles et importance des features dans le critère de notation
 - `src/features.py` : création des features
-- `src/main.py` : enchaîne le chargement et la création des features
+- `src/main.py` : enchaîne le chargement, la création des features, la séparation train / test, la construction du modèle finale, son entrainement, sa notation prédictif sur le test et le bilan graphique de son évolution
+- `src/modeles.py` : préparation, entrainement des modèles
+- `src/visualisation.py` : graphique sur l'évolution du modèle 
 
 ## Résultats
 
 _Graphique principal (à placer dans `docs/`)._
 
-| Modèle | R² (test) | MAE (test) | RMSE (test) |
-|---|---|---|---|
-| Baseline (`DummyRegressor`) | | | |
-| | | | |
-| | | | |
+**Comparaison des modèles** (validation croisée, 1 208 bâtiments)
 
-- _Meilleur modèle et pourquoi._
+| Modèle | R² | MAE (kBtu) | RMSE (kBtu) |
+|---|---|---|---|
+| Baseline (`DummyRegressor`) | -0.01| 6.56M| 18.1M|
+| Régression linéaire | 0.724| 3.65M| 11.2M|
+| Forêt aléatoire | 0.709| 3.74M| 12.7M|
+| SVM | 0.724| 3.62M| 12.9M|
+| **SVM réglé** | 0.742| 3.44M| 11.2M|
+
+**Résultat final du SVM réglé** (303 bâtiments jamais vus) : R² de 0.761, MAE de 2.84M kBtu, RMSE de 8.92M kBtu.
+
+- _Meilleur modèle et pourquoi.
+- **le modèle SVM réglé** est le meilleur modèle. Il est celui qui obtient le meilleur coefficient de détermination durant la phase de validation. Les erreurs moyennes (MAE) sont aussi les plus basses.
 - _Features les plus importantes._
+- La surface totale et l'usage sont les plus important avant d'estimer la consommation énergétique d'un bâtiment
 - _Limites._
+- Le modèle est utile pour prédire la consommation des bâtiments courant mais peu fiable pour les cas rares (10 hôpitaux, 10 laboratoires, 10 restaurants) ou les petits bâtiments. 
 
 ## Stack technique
 
@@ -74,6 +86,12 @@ uv run jupyter lab
 ```
 
 Puis ouvrir `notebooks/01_analyse_exploratoire.ipynb`, ensuite `notebooks/02_modelisation.ipynb`, et exécuter les cellules dans l'ordre.
+
+Entraiment et choix du modèle final : 
+
+```powershell
+uv run python -m src.main
+```
 
 ## Structure
 
