@@ -1,6 +1,8 @@
 from sklearn.model_selection import cross_val_predict, cross_validate
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+from sklearn.inspection import permutation_importance
 import numpy as np
+import pandas as pd
 
 def evaluer_sur_test(modele, X_test, y_test):
     """Renvoie le R², la MAE et la RMSE du modèle entraîné, mesurés sur le jeu de test."""
@@ -43,3 +45,11 @@ def noter_r2(modele, X, y):
         "Entraînement": resultat["train_score"].mean(),
         "Validation": resultat["test_score"].mean()
     }
+
+def calculer_importances(modele, X_test, y_test):
+    """Renvoie la baisse moyenne du R² quand on mélange chaque feature, de la plus importante à la moins importante."""
+    importance = permutation_importance(
+        modele, X_test, y_test,
+        n_repeats=10, random_state=42, scoring="r2",
+    )
+    return pd.Series(importance.importances_mean, index=X_test.columns).sort_values(ascending=False)

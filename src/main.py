@@ -5,8 +5,9 @@ from sklearn.model_selection import train_test_split
 from src.modeles import creer_modele_final
 from src.donnees import charger_batiments_conso
 from src.features import ajouter_features
-from src.evaluation import evaluer_sur_test
+from src.evaluation import evaluer_sur_test, calculer_importances
 from src.config import FEATURES
+from src.visualisation import tracer_predictions, tracer_importances
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,15 @@ def main():
     print(f"R² (test)   : {scores['R²']:.3f}")
     print(f"MAE (test)  : {scores['MAE']:,.0f} kBtu")
     print(f"RMSE (test) : {scores['RMSE']:,.0f} kBtu")
+
+    # 7. Enregistrer les graphiques bilan
+    pred_log = modele.predict(X_test)
+    tracer_predictions(y_test, pred_log, scores, "predictions.png")
+    logger.info("Graphique enregistré dans docs/predictions.png")
+
+    importances = calculer_importances(modele, X_test, y_test)
+    tracer_importances(importances, "importances.png")
+    logger.info("Graphique enregistré dans docs/importances.png")
 
 if __name__ == "__main__":
     main()

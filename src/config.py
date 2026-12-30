@@ -2,6 +2,7 @@ import pathlib
 
 RACINE_PROJET = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = RACINE_PROJET / "data"
+DOCUMENTS_DIR = RACINE_PROJET / "docs"
 FICHIER_BRUT = DATA_DIR / "2016_Building_Energy_Benchmarking.csv"
 
 ANNEE_RELEVE = 2016
