@@ -39,7 +39,7 @@ def calculer_erreurs(modele, X, y):
     }
 
 def noter_r2(modele, X, y):
-    """Renvoie le r2 moyen d'entrainement et de validation."""
+    """Renvoie le R² moyen d'entrainement et de validation."""
     resultat = cross_validate(modele, X, y, cv=5, scoring="r2", return_train_score=True,)
     return {
         "Entraînement": resultat["train_score"].mean(),
