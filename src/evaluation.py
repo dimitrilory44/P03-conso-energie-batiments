@@ -1,4 +1,4 @@
-from sklearn.model_selection import cross_val_predict
+from sklearn.model_selection import cross_val_predict, cross_validate
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import numpy as np
 
@@ -34,4 +34,12 @@ def calculer_erreurs(modele, X, y):
         "Erreur médiane": ecarts.median(),
         "MAE entraînement": mean_absolute_error(vrai_conso, pred_conso_train),
         "RMSE entraînement": np.sqrt(mean_squared_error(vrai_conso, pred_conso_train)),
+    }
+
+def noter_r2(modele, X, y):
+    """Renvoie le r2 moyen d'entrainement et de validation."""
+    resultat = cross_validate(modele, X, y, cv=5, scoring="r2", return_train_score=True,)
+    return {
+        "Entraînement": resultat["train_score"].mean(),
+        "Validation": resultat["test_score"].mean()
     }
